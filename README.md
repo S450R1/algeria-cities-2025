@@ -30,14 +30,31 @@ The 2025 reform added these wilayas:
 
 ```
 ├── sql/
-│   └── cities.sql          # PostgreSQL/MySQL compatible
+│   └── cities.sql          # Compatible with all sql drivers
 ├── json/
 │   └── cities.json         # Ready for APIs and web apps
-└── xml/
-    └── cities.xml          # For enterprise systems
+├── xml/
+│   └── cities.xml          # For enterprise systems
+└── generate_export.py      # Auto-generate JSON/XML from SQL
 ```
 
 ## Quick Start
+
+### Generate Exports
+
+Automatically generate JSON and XML files from SQL updates:
+
+```bash
+python generate_export.py
+```
+
+This script:
+- Reads all `.sql` files from `sql/` directory
+- Creates a temporary SQLite database
+- Dynamically detects table schema (no hardcoding)
+- Generates JSON and XML with proper structure
+- Auto-calculates metadata (counts, dates)
+- Cleans up temporary files
 
 ### SQL
 ```sql
@@ -64,11 +81,30 @@ console.log(data.total_communes); // 1541
 
 ## Data Structure
 
-Each commune has:
-- `commune_id`: Unique identifier (1-1541)
-- `wilaya_id`: Parent wilaya (1-69)
-- `commune_name_arabic`: Arabic name
-- `commune_name_latin`: Latin/French name
+### Wilayas
+| Field | Type | Description |
+|-------|------|-------------|
+| `wilaya_id` | INTEGER | Unique identifier (1-69) |
+| `wilaya_name_latin` | VARCHAR | Latin/French name |
+| `wilaya_name_arabic` | VARCHAR | Arabic name |
+| `lat_dd` | DECIMAL | Latitude (WGS 84 decimal degrees) |
+| `lon_dd` | DECIMAL | Longitude (WGS 84 decimal degrees) |
+| `lat_dms` | VARCHAR | Latitude (degrees°minutes′seconds″) |
+| `lon_dms` | VARCHAR | Longitude (degrees°minutes′seconds″) |
+
+### Communes
+| Field | Type | Description |
+|-------|------|-------------|
+| `commune_id` | INTEGER | Unique identifier (1-1541) |
+| `wilaya_id` | INTEGER | Parent wilaya (1-69) |
+| `commune_name_arabic` | VARCHAR | Arabic name |
+| `commune_name_latin` | VARCHAR | Latin/French name |
+
+## Updating Data
+
+1. Edit `sql/cities.sql` with your changes
+2. Run `python generate_export.py`
+3. JSON and XML files are automatically updated
 
 ## Notes
 
